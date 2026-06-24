@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Реестр рисков — Реалити ПМ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --white: #FAFAF8;
+      --surface: #EFEDE8;
+      --surface2: #F0EEE9;
+      --dark: #1C1C1A;
+      --mid: #6B6B68;
+      --light: #A8A8A4;
+      --text: #2C2C2A;
+      --label: #5A5A57;
+      --placeholder: #8A8A87;
+      --rule: rgba(28,28,26,0.15);
+      --rule-light: rgba(28,28,26,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #ECEAE4; font-family: 'DM Sans', sans-serif; padding: 40px 20px 60px; min-height: 100vh; }
+    .page { width: 900px; max-width: 100%; margin: 0 auto; background: var(--white); border: 0.5px solid var(--rule); padding: 52px 60px; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 28px; border-bottom: 0.5px solid var(--rule); margin-bottom: 32px; }
+    .page-title { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 300; color: var(--dark); line-height: 1.2; }
+    .page-title em { font-style: italic; }
+    .page-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding-top: 4px; }
+    .page-brand { font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--light); }
+    .page-version { font-size: 10px; font-weight: 300; font-style: italic; color: var(--light); }
+    .project-block { border: 0.5px solid var(--rule); padding: 24px 28px; border-radius: 1px; margin-bottom: 20px; }
+    .block-header { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 0.5px solid var(--rule-light); margin-bottom: 18px; }
+    .block-num { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--light); min-width: 22px; line-height: 1; }
+    .block-title { font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dark); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 9px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); margin-bottom: 7px; }
+    input[type=text] { width: 100%; background: var(--surface2); border: none; border-bottom: 0.5px solid rgba(28,28,26,0.22); padding: 9px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--text); outline: none; border-radius: 1px 1px 0 0; transition: border-color 0.2s, background 0.2s; }
+    input[type=text]:focus { border-bottom-color: var(--dark); background: #E8E6E0; color: var(--dark); }
+    input[type=text]::placeholder { color: var(--placeholder); font-style: italic; }
+    .risks-section { margin-top: 4px; }
+    .risks-header { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 0.5px solid var(--rule-light); margin-bottom: 0; }
+    .section-title { font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dark); }
+    .risk-row { border: 0.5px solid var(--rule); border-radius: 1px; margin-top: 12px; overflow: hidden; }
+    .risk-row-header { background: var(--surface); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .risk-num { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 300; color: var(--light); }
+    .risk-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .risk-body-full { padding: 0 16px 16px; }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .badge { padding: 6px 10px; border: 0.5px solid var(--rule); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 400; color: var(--placeholder); cursor: pointer; border-radius: 1px; transition: all 0.2s; }
+    .badge:hover { border-color: var(--mid); color: var(--mid); }
+    .badge.on-h { background: #1C1C1A; border-color: #1C1C1A; color: #FAFAF8; }
+    .badge.on-m { background: #6B6B68; border-color: #6B6B68; color: #FAFAF8; }
+    .badge.on-l { background: #EFEDE8; border-color: #A8A8A4; color: #1C1C1A; }
+    .strat-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .strat-btn { padding: 6px 10px; border: 0.5px solid var(--rule); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 400; color: var(--placeholder); cursor: pointer; border-radius: 1px; transition: all 0.2s; }
+    .strat-btn:hover { border-color: var(--mid); color: var(--mid); }
+    .strat-btn.on { background: var(--dark); border-color: var(--dark); color: var(--white); }
+    textarea { width: 100%; background: var(--surface2); border: none; border-bottom: 0.5px solid rgba(28,28,26,0.22); padding: 9px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; color: var(--text); outline: none; border-radius: 1px 1px 0 0; resize: vertical; min-height: 56px; transition: border-color 0.2s, background 0.2s; }
+    textarea:focus { border-bottom-color: var(--dark); background: #E8E6E0; color: var(--dark); }
+    textarea::placeholder { color: var(--placeholder); font-style: italic; }
+    .add-btn { width: 100%; margin-top: 12px; padding: 12px; border: 0.5px dashed var(--rule); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 400; letter-spacing: 0.1em; color: var(--light); cursor: pointer; border-radius: 1px; transition: all 0.2s; }
+    .add-btn:hover { border-color: var(--mid); color: var(--mid); background: var(--surface); }
+    .page-footer { margin-top: 32px; padding-top: 22px; border-top: 0.5px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+    .footer-note { font-size: 10px; font-weight: 300; font-style: italic; color: var(--light); max-width: 60%; }
+    .footer-brand { font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--light); }
+    .btn-wrap { display: flex; gap: 12px; width: 900px; max-width: 100%; margin: 18px auto 0; }
+    .btn-print { flex: 2; padding: 14px; background: var(--dark); border: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; border-radius: 1px; transition: opacity 0.2s; }
+    .btn-print:hover { opacity: 0.85; }
+    .btn-reset { flex: 1; padding: 14px; background: transparent; border: 0.5px solid rgba(28,28,26,0.3); color: var(--dark); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; border-radius: 1px; transition: background 0.2s; }
+    .btn-reset:hover { background: var(--surface); }
+    @media (max-width: 720px) {
+      body { padding: 16px 10px 40px; }
+      .page { padding: 28px 18px; }
+      .row2 { grid-template-columns: 1fr; gap: 10px; }
+      .row3 { grid-template-columns: 1fr; gap: 10px; }
+      .page-header { flex-direction: column; gap: 10px; }
+      .page-meta { align-items: flex-start; }
+      .page-title { font-size: 26px; }
+      .risk-body { grid-template-columns: 1fr; }
+      .btn-wrap { flex-direction: column; width: 100%; }
+      .page-footer { flex-direction: column; gap: 8px; align-items: flex-start; }
+      .footer-note { max-width: 100%; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 1.2cm; }
+      * { background: white !important; color: #1C1C1A !important; }
+      body { background: white !important; padding: 0 !important; }
+      .page { border: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .project-block, .risk-row { border: 0.5px solid #ccc !important; }
+      .risk-row-header { background: #f5f5f5 !important; }
+      input[type=text], textarea { background: white !important; border-bottom: 0.5px solid #ccc !important; font-size: 11px !important; padding: 5px 8px !important; }
+      .badge.on-h, .badge.on-m, .strat-btn.on { background: #1C1C1A !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge.on-l { background: #EFEDE8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .btn-wrap, .add-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">Реестр<br><em>рисков</em></div>
+    <div class="page-meta">
+      <div class="page-brand">Реалити ПМ</div>
+      <div class="page-version">версия 1.0</div>
+    </div>
+  </div>
+
+  <div class="project-block">
+    <div class="block-header"><div class="block-num">01</div><div class="block-title">Проект</div></div>
+    <div class="row3">
+      <div class="field">
+        <label>Название проекта</label>
+        <input type="text" placeholder="Рабочее название">
+      </div>
+      <div class="field">
+        <label>Менеджер проекта</label>
+        <input type="text" placeholder="Имя">
+      </div>
+      <div class="field">
+        <label>Дата обновления</label>
+        <input type="text" placeholder="дд.мм.гггг">
+      </div>
+    </div>
+  </div>
+
+  <div class="risks-section">
+    <div class="risks-header">
+      <div class="block-num">02</div>
+      <div class="section-title">Реестр рисков</div>
+    </div>
+
+    <div id="risks-container">
+
+      <div class="risk-row">
+        <div class="risk-row-header">
+          <div class="risk-num">Риск 01</div>
+        </div>
+        <div class="risk-body">
+          <div class="field">
+            <label>Описание риска</label>
+            <input type="text" placeholder="Что именно может пойти не так">
+          </div>
+          <div class="field">
+            <label>Категория</label>
+            <input type="text" placeholder="Технический / Ресурсный / Внешний / Другое">
+          </div>
+          <div class="field">
+            <label>Вероятность</label>
+            <div class="badge-row">
+              <button class="badge" onclick="toggleBadge(this,'prob')">Высокая</button>
+              <button class="badge" onclick="toggleBadge(this,'prob')">Средняя</button>
+              <button class="badge" onclick="toggleBadge(this,'prob')">Низкая</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Влияние на проект</label>
+            <div class="badge-row">
+              <button class="badge" onclick="toggleBadge(this,'impact')">Высокое</button>
+              <button class="badge" onclick="toggleBadge(this,'impact')">Среднее</button>
+              <button class="badge" onclick="toggleBadge(this,'impact')">Низкое</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Стратегия реагирования</label>
+            <div class="strat-row">
+              <button class="strat-btn" onclick="toggleStrat(this)">Избегание</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Снижение</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Передача</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Принятие</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ответственный</label>
+            <input type="text" placeholder="Имя">
+          </div>
+        </div>
+        <div class="risk-body-full">
+          <div class="field">
+            <label>План Б — что делаем если риск реализовался</label>
+            <textarea placeholder="Конкретные действия, а не «разберёмся по ситуации»"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-row-header">
+          <div class="risk-num">Риск 02</div>
+        </div>
+        <div class="risk-body">
+          <div class="field">
+            <label>Описание риска</label>
+            <input type="text" placeholder="Что именно может пойти не так">
+          </div>
+          <div class="field">
+            <label>Категория</label>
+            <input type="text" placeholder="Технический / Ресурсный / Внешний / Другое">
+          </div>
+          <div class="field">
+            <label>Вероятность</label>
+            <div class="badge-row">
+              <button class="badge" onclick="toggleBadge(this,'prob')">Высокая</button>
+              <button class="badge" onclick="toggleBadge(this,'prob')">Средняя</button>
+              <button class="badge" onclick="toggleBadge(this,'prob')">Низкая</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Влияние на проект</label>
+            <div class="badge-row">
+              <button class="badge" onclick="toggleBadge(this,'impact')">Высокое</button>
+              <button class="badge" onclick="toggleBadge(this,'impact')">Среднее</button>
+              <button class="badge" onclick="toggleBadge(this,'impact')">Низкое</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Стратегия реагирования</label>
+            <div class="strat-row">
+              <button class="strat-btn" onclick="toggleStrat(this)">Избегание</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Снижение</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Передача</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Принятие</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ответственный</label>
+            <input type="text" placeholder="Имя">
+          </div>
+        </div>
+        <div class="risk-body-full">
+          <div class="field">
+            <label>План Б — что делаем если риск реализовался</label>
+            <textarea placeholder="Конкретные действия, а не «разберёмся по ситуации»"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-row-header">
+          <div class="risk-num">Риск 03</div>
+        </div>
+        <div class="risk-body">
+          <div class="field">
+            <label>Описание риска</label>
+            <input type="text" placeholder="Что именно может пойти не так">
+          </div>
+          <div class="field">
+            <label>Категория</label>
+            <input type="text" placeholder="Технический / Ресурсный / Внешний / Другое">
+          </div>
+          <div class="field">
+            <label>Вероятность</label>
+            <div class="badge-row">
+              <button class="badge" onclick="toggleBadge(this,'prob')">Высокая</button>
+              <button class="badge" onclick="toggleBadge(this,'prob')">Средняя</button>
+              <button class="badge" onclick="toggleBadge(this,'prob')">Низкая</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Влияние на проект</label>
+            <div class="badge-row">
+              <button class="badge" onclick="toggleBadge(this,'impact')">Высокое</button>
+              <button class="badge" onclick="toggleBadge(this,'impact')">Среднее</button>
+              <button class="badge" onclick="toggleBadge(this,'impact')">Низкое</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Стратегия реагирования</label>
+            <div class="strat-row">
+              <button class="strat-btn" onclick="toggleStrat(this)">Избегание</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Снижение</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Передача</button>
+              <button class="strat-btn" onclick="toggleStrat(this)">Принятие</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ответственный</label>
+            <input type="text" placeholder="Имя">
+          </div>
+        </div>
+        <div class="risk-body-full">
+          <div class="field">
+            <label>План Б — что делаем если риск реализовался</label>
+            <textarea placeholder="Конкретные действия, а не «разберёмся по ситуации»"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="add-btn" onclick="addRisk()">+ Добавить риск</button>
+  </div>
+
+  <div class="page-footer">
+    <div class="footer-note">Реестр рисков — живой документ. Обновляйте при каждом изменении scope проекта.</div>
+    <div class="footer-brand">Реалити ПМ</div>
+  </div>
+</div>
+
+<div class="btn-wrap">
+  <button class="btn-print" onclick="window.print()">Распечатать / Сохранить как PDF</button>
+  <button class="btn-reset" onclick="resetAll()">Сбросить поля</button>
+</div>
+
+<script>
+  let riskCount = 3;
+
+  function toggleBadge(btn, type) {
+    const levels = { prob: ['on-h','on-m','on-l'], impact: ['on-h','on-m','on-l'] };
+    const classes = levels[type] || ['on-h','on-m','on-l'];
+    const row = btn.parentElement;
+    const labels = ['Высокая','Средняя','Низкая','Высокое','Среднее','Низкое'];
+    const highIdx = [0,3];
+    const midIdx = [1,4];
+    const lowIdx = [2,5];
+    const btnText = btn.textContent.trim();
+    row.querySelectorAll('.badge').forEach(b => {
+      b.classList.remove('on-h','on-m','on-l');
+    });
+    const isHigh = btnText === 'Высокая' || btnText === 'Высокое';
+    const isMid = btnText === 'Средняя' || btnText === 'Среднее';
+    if (isHigh) btn.classList.add('on-h');
+    else if (isMid) btn.classList.add('on-m');
+    else btn.classList.add('on-l');
+  }
+
+  function toggleStrat(btn) {
+    btn.parentElement.querySelectorAll('.strat-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+  }
+
+  function addRisk() {
+    riskCount++;
+    const num = String(riskCount).padStart(2,'0');
+    const container = document.getElementById('risks-container');
+    const div = document.createElement('div');
+    div.className = 'risk-row';
+    div.innerHTML = `
+      <div class="risk-row-header">
+        <div class="risk-num">Риск ${num}</div>
+      </div>
+      <div class="risk-body">
+        <div class="field"><label>Описание риска</label><input type="text" placeholder="Что именно может пойти не так"></div>
+        <div class="field"><label>Категория</label><input type="text" placeholder="Технический / Ресурсный / Внешний / Другое"></div>
+        <div class="field"><label>Вероятность</label><div class="badge-row">
+          <button class="badge" onclick="toggleBadge(this,'prob')">Высокая</button>
+          <button class="badge" onclick="toggleBadge(this,'prob')">Средняя</button>
+          <button class="badge" onclick="toggleBadge(this,'prob')">Низкая</button>
+        </div></div>
+        <div class="field"><label>Влияние на проект</label><div class="badge-row">
+          <button class="badge" onclick="toggleBadge(this,'impact')">Высокое</button>
+          <button class="badge" onclick="toggleBadge(this,'impact')">Среднее</button>
+          <button class="badge" onclick="toggleBadge(this,'impact')">Низкое</button>
+        </div></div>
+        <div class="field"><label>Стратегия реагирования</label><div class="strat-row">
+          <button class="strat-btn" onclick="toggleStrat(this)">Избегание</button>
+          <button class="strat-btn" onclick="toggleStrat(this)">Снижение</button>
+          <button class="strat-btn" onclick="toggleStrat(this)">Передача</button>
+          <button class="strat-btn" onclick="toggleStrat(this)">Принятие</button>
+        </div></div>
+        <div class="field"><label>Ответственный</label><input type="text" placeholder="Имя"></div>
+      </div>
+      <div class="risk-body-full">
+        <div class="field"><label>План Б — что делаем если риск реализовался</label>
+        <textarea placeholder="Конкретные действия, а не «разберёмся по ситуации»"></textarea></div>
+      </div>`;
+    container.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetAll() {
+    if (!confirm('Сбросить все заполненные поля?')) return;
+    document.querySelectorAll('input[type=text], textarea').forEach(el => el.value = '');
+    document.querySelectorAll('.badge, .strat-btn').forEach(b => b.classList.remove('on-h','on-m','on-l','on'));
+    const container = document.getElementById('risks-container');
+    while (container.children.length > 3) container.removeChild(container.lastChild);
+    riskCount = 3;
+  }
+</script>
+</body>
+</html>
